@@ -453,7 +453,7 @@ section[id]{scroll-margin-top:95px}
 .sm-flow-card{background:linear-gradient(145deg,#102440,#1b2049);border:1px solid rgba(104,158,241,.3);border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.16);transition:transform .2s,border-color .2s}.sm-flow-card:hover{transform:translateY(-4px);border-color:rgba(59,219,250,.65)}
 .sm-flow-icon{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(140deg,rgba(29,215,237,.18),rgba(136,87,241,.2));font-size:25px}
 @media(prefers-reduced-motion:reduce){.sm-production .sm-done-btn,.sm-production .sm-flow-card{transition:none}}
-</style><footer class="footer"><div class="wrap footer-grid"><div><strong style="color:white">SignMaster 360</strong><div class="tag">Business management for signage &amp; print</div><span>© <span id="year"></span> SignMaster 360. All rights reserved.</span></div><div class="footer-links"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="https://app.signmaster360.co.za/">Login</a><a href="#contact-support">Contact Support</a><a href="terms.html">Terms and Conditions</a><a href="privacy-policy.html">Privacy Policy</a><a href="refund-policy.html">Refund &amp; Cancellation</a></div></div><div class="wrap" style="margin-top:20px;font-size:11px">Please review our legal policies. Legal operator details remain subject to confirmation before final publication.</div></footer>
+</style><footer class="footer"><div class="wrap footer-grid"><div><strong style="color:white">SignMaster 360</strong><div class="tag">Business management for signage &amp; print</div><span>© <span id="year"></span> SignMaster 360. All rights reserved.</span></div><div class="footer-links"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="https://app.signmaster360.co.za/">Login</a><a href="#contact-support">Contact Support</a><a href="terms.html">Terms and Conditions</a><a href="privacy-policy.html">Privacy Policy</a><button type="button" id="sm360-analytics-settings">Analytics preferences</button><a href="refund-policy.html">Refund &amp; Cancellation</a></div></div><div class="wrap" style="margin-top:20px;font-size:11px">Please review our legal policies. Legal operator details remain subject to confirmation before final publication.</div></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear();const m=document.getElementById('menu'),n=document.getElementById('nav-links');m.addEventListener('click',()=>{const open=n.classList.toggle('open');m.setAttribute('aria-expanded',String(open))});n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{n.classList.remove('open');m.setAttribute('aria-expanded','false')}));</script>
 <script>
 (()=>{const host=document.getElementById('feature-slideshow');if(!host)return;
@@ -548,4 +548,37 @@ let startX=null;const stage=root.querySelector('#sm-flow-stage');stage.addEventL
   });});
 })();
 </script>
+
+<!-- SignMaster 360 optional public website analytics -->
+<style>#sm360-analytics-panel[hidden]{display:none!important}#sm360-analytics-panel{position:fixed;bottom:16px;left:16px;right:16px;max-width:420px;z-index:2147483000;padding:18px;border:1px solid #54768b;border-radius:12px;background:#11283d;color:#f5faff;font:14px/1.5 Arial,sans-serif;box-shadow:0 8px 30px #0006}#sm360-analytics-panel p{margin:8px 0 12px;color:#e0eaf2}#sm360-analytics-panel a{color:#83e3f0}#sm360-analytics-panel button,#sm360-analytics-settings{cursor:pointer;font:inherit}#sm360-analytics-panel button{padding:9px 12px;border:1px solid #83e3f0;border-radius:6px;background:#11283d;color:white;margin:4px 6px 0 0}#sm360-analytics-panel button[data-choice=yes]{background:#83e3f0;color:#071321}#sm360-analytics-settings{background:none;border:0;color:inherit;text-decoration:underline;padding:0}</style>
+<section id="sm360-analytics-panel" aria-label="Analytics preferences" hidden><strong>Website analytics</strong><p>Allow optional Google Analytics cookies to help us understand website visits? You can decline or change your choice at any time. <a href="privacy-policy.html">Privacy policy</a>.</p><button type="button" data-choice="yes">Allow analytics</button><button type="button" data-choice="no">Decline</button></section>
+<script>(()=>{
+'use strict';
+const id='G-XJ68HZFE8R', key='sm360_analytics_consent_v1';
+let choice=null, started=false;
+try{choice=localStorage.getItem(key);}catch(e){}
+const panel=document.getElementById('sm360-analytics-panel');
+const settings=document.getElementById('sm360-analytics-settings');
+function start(){
+ if(started)return; started=true;
+ window['ga-disable-'+id]=false;
+ window.dataLayer=window.dataLayer||[];
+ window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
+ gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+ gtag('js',new Date());
+ gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:document.referrer?new URL(document.referrer).origin:''});
+ const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);
+}
+function save(value){
+ choice=value;try{localStorage.setItem(key,value);}catch(e){}
+ if(value==='yes'){if(started){window['ga-disable-'+id]=false;gtag('consent','update',{analytics_storage:'granted'});}else start();}
+ else {window['ga-disable-'+id]=true;if(started)gtag('consent','update',{analytics_storage:'denied'});for(const item of document.cookie.split(';')){const name=item.split('=')[0].trim();if(/^_ga(?:_|$)/.test(name)){for(const domain of ['',location.hostname,'.signmaster360.co.za'])document.cookie=name+'=; Max-Age=0; path=/'+(domain?'; domain='+domain:'');}}}
+ panel.hidden=true;settings.focus();
+}
+settings.addEventListener('click',()=>{panel.hidden=false;panel.querySelector('button').focus();});
+panel.querySelector('[data-choice=yes]').addEventListener('click',()=>save('yes'));
+panel.querySelector('[data-choice=no]').addEventListener('click',()=>save('no'));
+if(choice==='yes')start();else if(choice!=='no')panel.hidden=false;
+document.addEventListener('click',e=>{if(choice!=='yes'||!started)return;const a=e.target.closest('a[href]');if(!a)return;const u=new URL(a.href,location.href);if(u.hostname!=='app.signmaster360.co.za')return;const label=a.textContent.trim();const event=/register|trial|subscribe|sign.up/i.test(label+' '+u.pathname)?'registration_click':/log\s*in/i.test(label)?'login_click':null;if(event)gtag('event',event);});
+})();</script>
 </body></html>
